@@ -35,7 +35,7 @@
 | 渲染截图 | baseline |
 | 配色取样（主按钮/背景/文字色） | tokens |
 
-**交互盲区**：墨刀产物不携带结构化交互数据——interactions 靠 DOM 推断（onclick/href/表单控件），推断项计入 `ambiguous`，Step 3.1 集中让用户确认。
+**交互盲区**：墨刀产物不携带结构化交互数据——interactions 靠 DOM 推断（onclick/href/表单控件），推断项计入 `ambiguous`，Step 3.2 集中让用户确认。
 
 ## 5. 常见错误
 

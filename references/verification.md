@@ -36,7 +36,24 @@ npx -y playwright screenshot --viewport-size="1440,900" --full-page \
   "http://localhost:5199/users" .ptf-shots/users.png
 ```
 
-3. 都不可用 → 降级构建级验证，**明确告知用户降级及原因**
+3. Playwright 装不上 / 不想装（离线、内网、体积大）→ **用系统自带 Chrome/Edge 无头模式**，无需下载：
+
+```powershell
+# Windows（Edge 示例；Chrome 换成 chrome.exe 路径）
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu `
+  --hide-scrollbars --window-size=1440,900 --virtual-time-budget=4000 `
+  --screenshot=".ptf-shots/users.png" "http://localhost:5199/#/users"
+```
+
+```bash
+# macOS / Linux
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+  --window-size=1440,900 --virtual-time-budget=4000 --screenshot=.ptf-shots/users.png "http://localhost:5199/"
+```
+
+`--virtual-time-budget` 必给：动态 `import()` 或异步取数的页面在没有预算时会**渲染前就截图**，得到整页空白。
+
+4. 都不可用 → 降级构建级验证，**明确告知用户降级及原因**
 
 ### 3.2 截什么
 
@@ -44,6 +61,8 @@ npx -y playwright screenshot --viewport-size="1440,900" --full-page \
 - **截图前必须等异步内容渲染完成**：等表格/列表行真实出现（`page.waitForSelector` 行选择器或 `networkidle`；CLI 用 `--wait-for-timeout` 给足数据加载时间）。路由返回 200 就截图是无效证据——v0.3.0 实测中曾截到整表空白
 - **语言环境与原型对齐**：截图前检查 UI 语言（如 Element Plus 默认英文 locale 会留下 "Total 23"/"Select" 残留），必要时配置 zh-cn
 - **关键交互态（仅关键页）**：设计意图 interactions 中的主要项（tab 切换后、弹窗打开、下拉展开、表单校验报错）——用技能或临时脚本操作后补截；只有静态截图能力时，交互态验证降级为代码走查并在交付时说明
+- **空白截图先判时序，别急着"修"**：截到整页空白时，先 `--dump-dom` 把渲染后的 DOM 落盘看一眼——DOM 里有内容就是截图太早（补 `--virtual-time-budget` 重截），不是页面坏了。v0.10.0 实测中动态 import 的页面正是这样：无预算时截图全空，DOM 却是完整的
+- **没有 Playwright 时的交互态验证**：在目标项目临时放一个自测页（import 页面模块 → 渲染进容器 → 用 DOM 事件模拟点击 → 断言结果写进 `document.body[data-result]`），再用 `--dump-dom` 读出来；验证完删除自测页。只有连这一步都做不到，才降级为代码走查并在交付时说明
 - 截图统一放 `.ptf-shots/`（工作目录临时目录，交付后可清理）
 
 uni-app/Taro 的 H5 端路由带 hash（`/#/pages/users/index`），截图 URL 按框架实际格式来。

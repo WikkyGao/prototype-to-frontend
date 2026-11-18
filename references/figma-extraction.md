@@ -25,7 +25,7 @@
    `curl -H "X-Figma-Token: <token>" https://api.figma.com/v1/me` 探测有效
 3. **都没有** → 引导用户：网页里对目标 frame 右键 Export PNG + 复制图层结构说明 → 降级方式2 处理，明确告知基线质量降级
 
-**限流纪律**：Full/Dev 席位每天数百次、有每分钟上限。批量提取前先列顶层 frame 清单让用户圈选（复用 Step 3.1 页面圈选），**禁止全文件盲拉**。
+**限流纪律**：Full/Dev 席位每天数百次、有每分钟上限。批量提取前先列顶层 frame 清单让用户圈选（复用 Step 3.2 页面圈选），**禁止全文件盲拉**。
 
 ## 3. 提取（MCP 路径）
 
@@ -37,7 +37,7 @@
 | baseline | `get_screenshot` | 选区截图，直接作 Step 6 对比基线 |
 
 - 选区驱动：Remote 基于用户复制的 selection 链接；Desktop 基于桌面端当前选中——开始前提示用户选中目标 frame
-- **交互盲区**：Figma 原型的原型连线（prototype flows）不走这些工具——interactions 只能从图层命名推断（`btn-`/`input-`/`tab-` 等前缀），推断结果全部计入 `ambiguous`，Step 3.1 提前告知用户确认量
+- **交互盲区**：Figma 原型的原型连线（prototype flows）不走这些工具——interactions 只能从图层命名推断（`btn-`/`input-`/`tab-` 等前缀），推断结果全部计入 `ambiguous`，Step 3.2 提前告知用户确认量
 
 ## 4. 提取（REST 兜底路径）
 

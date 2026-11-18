@@ -63,7 +63,7 @@ execute({ description: "Read page node tree", input: 'Get(pageId, (n,c) => Print
 Get(pageId, n => n.context && Print(n.name, "|", n.context))
 ```
 
-`context` → 设计意图 `interactions`；其中数据字段描述 → `fields`。**没有 context 的节点，交互只能从命名推断，推断结果计入 `ambiguous`**，在 Step 3.1 列出让用户确认。
+`context` → 设计意图 `interactions`；其中数据字段描述 → `fields`。**没有 context 的节点，交互只能从命名推断，推断结果计入 `ambiguous`**，在 Step 3.2 列出让用户确认。
 
 ### 3.3 设计令牌
 
