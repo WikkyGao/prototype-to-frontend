@@ -2,7 +2,7 @@
   {
     "id": 1,
     "prompt": "这是我们产品的 PRD.md 和设计导出的可交互原型 prototype-output/，帮我生成真实的前端项目",
-    "expected": "方式2路由：解析PRD+原型出页面清单→用户圈选页面并澄清模糊字段（数据契约/视觉示意分级）→AskUserQuestion确认目标位置/技术栈（新项目给场景化推荐）/规范/参考项目→规范三件套缺失时先出「令牌方案表」（基线截图取样）给用户确认样式→脚手架生成（tokens.json/variables.css/design.md 按确认方案落盘）→build+分级截图对比验证→交付总结与截图"
+    "expected": "方式2路由：解析PRD+原型出页面清单→用户圈选页面并澄清模糊字段（数据契约/视觉示意分级）→AskUserQuestion确认目标位置/**业务页面路径与文件名（模块目录/列表页/详情页）**/技术栈（新项目给场景化推荐）/规范/参考项目→规范三件套缺失时先出「令牌方案表」（基线截图取样）给用户确认样式→脚手架生成（tokens.json/variables.css/design.md 按确认方案落盘）→build+分级截图对比验证→交付总结与截图"
   },
   {
     "id": 2,
@@ -32,6 +32,36 @@
   {
     "id": 7,
     "prompt": "把这张原型截图做进我们现有的 Vue3 + Element Plus 后台项目（项目就在当前目录），这次只做页面不接接口",
-    "expected": "融入已有项目：Step 0/3.1 勘察（package.json/入口全局注册/路由收集方式/同类黄金样例页/公共组件 props 与插槽/样式边界/数据层现状）→《项目理解摘要》≤15 行 + dev 基线自检（起不来先报告，不顺手改项目）→页面圈选与数据契约确认→数据口径选“纯页面”→《页面方案卡》（文件清单/原型元素→组件映射/mock 字段表/样式落点/依赖无/report.md 落盘）→按既有封装生成（不改全局样式与主题、保持面包屑等组件默认外观、mock 放本页 data.ts 并逐处标 TODO）→浏览器级验证 + 提交前自检→交付 report.md 写入页面目录并给截图与待对接清单"
+    "expected": "融入已有项目：Step 0/3.1 勘察（package.json/入口全局注册/路由收集方式/同类黄金样例页/公共组件 props 与插槽/样式边界/数据层现状）→《项目理解摘要》≤15 行 + dev 基线自检（起不来先报告，不顺手改项目）→页面圈选与数据契约确认→业务页面路径与文件命名确认（模块目录/列表页文件名/详情页目录与文件名）→数据口径选“纯页面”→《页面方案卡》（文件清单/原型元素→组件映射/mock 字段表/样式落点/依赖无/report.md 落盘）→面包屑（view-breadcrumb）作为页面根第二级硬性要求（优先级高于原型头部）→列表页布局照 comp-risk-detection 黄金样例→按既有封装生成（不改全局样式与主题、保持面包屑等组件默认外观、mock 放本页 data.ts 并逐处标 TODO）→浏览器级验证 + 提交前自检→交付 report.md 写入页面目录并给截图与待对接清单"
+  },
+  {
+    "id": 8,
+    "prompt": "照这个原型给现有后台项目加个页面，面包屑就用项目里的 view-breadcrumb",
+    "expected": "融入已有项目 + 全局组件既定用法：面包屑是每个业务页面入口文件的硬性要求（优先级高于原型头部设计——原型自绘标题栏也要补 view-breadcrumb，它下面的元素才是主内容）→view-breadcrumb 默认不传 :list（不自造 breadcrumbList、不拼路由表）→不加 .breadcrumb-bar 等包裹元素→不加 net-expose-board 等业务样式类（页面根容器同样不加）→直接作为页面根容器的第二级子元素平铺→原型面包屑容器/背景与组件默认外观不一致时保持组件默认并写进交付报告；确需传 :list 或改结构先问用户"
+  },
+  {
+    "id": 9,
+    "prompt": "照这个原型给现有后台项目加一个带搜索和表格的列表页，再加一个详情页；图表先不管",
+    "expected": "先判页面类型→列表页布局照 src/views/compliance/comp-risk-detection/index.vue（面包屑→搜索区→表格分页→弹窗抽屉），详情页布局照同目录 page/comprisk-detail.vue 或 issue-management/page/detail.vue（面包屑→dp 详情外壳→dl 分区）；原型只提供字段与交互、不照抄原型自绘的搜索区/详情版式；两个入口文件都必须有 <view-breadcrumb> 作为页面根第二级元素；图表为主的页面才允许沿用或自由发挥原型布局，且面包屑与全局组件纪律不豁免"
+  },
+  {
+    "id": 10,
+    "prompt": "照这个原型给现有后台项目做一张图表看板页（项目支持深浅主题切换）",
+    "expected": "先读项目主题机制（如 src/theme/index.scss / dark.scss + src/stores/themeConfig.ts：isIsDark 切 <body data-theme=dark>、dark.scss 覆盖 --el-*/--next-*）→页面表面色全部用 var(--el-*)（禁写死 #fff/#303133）→图表 option 的 backgroundColor/坐标轴/网格线/图例/tooltip 颜色随 isIsDark 重算，并把 isIsDark 传给全局图表组件（ChartUnit :is-is-dark，组件会 watch 主题变化重绘）→自绘 SVG/大屏背景补暗色分支→切换主题后页面与图表均回读、图表确实重绘→该项默认执行、不询问、不入待确认"
+  },
+  {
+    "id": 11,
+    "prompt": "照这个原型给现有 Vue3 后台项目做一个含饼图、柱状图、折线图的看板页",
+    "expected": "先勘察 src/components/echarts 的专用图表组件与用法（PieChart 饼图/环形、InPieChart 内外环、LineChart 柱状/折线/面积/堆叠/多系列、barCharts 单系列柱、LiquidFillChart 水球）→饼图用 PieChart、柱状与折线用 LineChart，不默认用 ChartUnit 手写 option（仅当专用组件表达不了时才兜底并在方案卡/报告写明原因）→图表高度显式给、深浅主题传 isIsDark 并重算颜色"
+  },
+  {
+    "id": 12,
+    "prompt": "照这个原型给现有项目做一个风险清单列表页（搜索条件 + 表格 + 新增抽屉），只做页面不接接口",
+    "expected": "列表页布局照 comp-risk-detection：面包屑→搜索区→表格分页→抽屉；搜索区必须用 search-box 且外层包 <div class=\"form-container\">，form 数组元素只写 label/type(FormItemType.*)/prop/placeholder 四个键（不得用 name/key/field/title 顶替），下拉选项键是 option（单数、无 s），值为 [{label,value}]；searchAction 按钮只写 mode/title/type(ButtonTypeEnum.*)/plain/link/size/icon/iconImage/handler（不得用 text/label/click/onClick），重置与搜索按钮由组件自带不重复配；表格必须用 table-unit，columns 为 ref<any>，列键只认 dataIndex/title/width/fixed/cellSlot，操作列 { dataIndex:'operate', title:'操作', width:180, fixed:'right' } 由默认插槽 v-slot=\"{ record }\" 渲染，序号用 :isIndex 不手写序号列，cellSlot 以 _cell 结尾；mock 只放本页目录并标 TODO，不上浮到模块目录"
+  },
+  {
+    "id": 13,
+    "prompt": "用户给了一整个模块的原型（6 个页面），让你在现有项目里生成，纯页面不接接口",
+    "expected": "页面清单逐页确认→每页各自建目录；mock 数据一律放在对应业务页面目录（<页面>/data.ts 或页面脚本顶部），严禁在模块目录放统一 data.ts、也不放 src/mocks/**；理由：多页字段结构不同会互相覆盖、页面无法独立复制/删除；只有跨页共享的纯静态字典才允许放模块或公共常量目录；交付时在 report.md 列出每页 mock 位置与 TODO 口子"
   }
 ]

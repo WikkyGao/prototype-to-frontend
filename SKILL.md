@@ -2,7 +2,7 @@
 name: prototype-to-frontend
 slug: prototype-to-frontend
 displayName: prototype-to-frontend
-version: 0.10.1
+version: 0.11.0
 description: >
   从设计原型生成可运行的前端真实代码。四种输入方式：① .pen 设计文件（pen.dev，经 MCP 读取
   节点结构与交互 context，导出 HTML/截图作基线）；② PRD + 可交互 HTML 原型（含 prototype-designer
@@ -144,10 +144,24 @@ Step 7 交付（`report.md` 落盘 + 页面↔路由映射 + mock/待确认清�
 | 问题 | 已有项目时 | 新项目时 |
 |---|---|---|
 | 目标位置 | 确认"融入 <path>（已探测到 X 项目）" | "新建于 <dir>？" / 远程仓库（克隆后生成）/ 让用户指定 |
+| **业务页面路径与文件名** | **必问**：在 `<views 根>/<模块目录>/` 下给出候选——模块目录名、列表页文件名、详情页目录与文件名（如 `page/xxx-detail.vue`）；不得以"一般项目都这么放"自行决定 | 同左（新项目同样要问，不能默认 `src/pages/xxx/index.vue`） |
 | 技术栈 | "沿用 <探测结果>？"（推荐）/ 更换 | 场景化推荐菜单，带理由 |
 | 代码规范要点 | 展示探测摘要让用户确认/修正 | 样式方案、状态管理、TS 严格度（给默认推荐） |
 | 参考项目 | 索引清单命中的仓库 / 无 / 用户另给路径 | 同左，新项目参考价值更大 |
 | 数据口径 | 纯页面（mock + TODO，不写请求）/ 沿用既有请求层 / 反推接口（§5.4） | 同左（默认纯页面） |
+
+**业务页面路径与文件命名（必问项，不得自行拍板）**：目标位置只回答"融入哪个工程 / 哪个 views 根"，**不等于**确定了页面放哪个模块目录、文件叫什么。必须按项目既有约定 + 参考样例整理出**具体候选路径**摆给用户确认，确认后才允许创建文件：
+
+```
+建议路径（按项目约定 + 参考样例整理）：
+模块目录   src/views/<模块>/<功能>/
+列表页     index.vue
+详情页     page/<功能>-add.vue、page/<功能>-view.vue
+```
+
+- 选项形式：① 按建议路径（推荐）② 用户直接给路径 / 改名 ③ 用户另给模块目录或命名规范（如详情页统一 `page/detail.vue`）
+- 若项目里同类页存在多种命名（如 `page/detail.vue` 与 `page/xxx-detail.vue` 并存），**必须列出两种并让用户选**，不得自行挑一个
+- **用户未确认页面路径与文件名前，不得创建任何文件**（含 mock、样式、报告）
 
 参考项目部分按 [references/reference-projects.md](references/reference-projects.md) 执行：先查 `~/.prototype-to-frontend/projects.json` 索引，没有命中再问；用户给了新仓库，学习完把规范摘要回写索引，下次不用重复读。参考项目支持本地路径和 GitLab 等远程仓库 URL——远程仓库浅克隆进缓存后学习，索引条目记录 `remote`/`cachePath`。
 
@@ -158,13 +172,14 @@ Step 7 交付（`report.md` 落盘 + 页面↔路由映射 + mock/待确认清�
 - **确认选项**：① 按取样方案生成（推荐）② 用户提供品牌规范（直接给值替换）③ 沿用 UI 库默认、不建令牌文档（探测摘要标注"无令牌文档"）
 - 确认结果写入设计意图 `tokens`；生成阶段按 §5 据此落盘，未确认不得生成三件套
 
-**红线**：不得跳过确认直接生成；不得连环多轮盘问（按 3.0 阵型问完即开工，生成中遇到小决策自行按规范摘要拍板并在交付时说明）。
+**红线**：不得跳过确认直接生成；**不得跳过「业务页面路径与文件名」确认**（目标位置 ≠ 页面路径，模块目录 / 列表页文件名 / 详情页目录与文件名必须由用户拍板）；不得连环多轮盘问（按 3.0 阵型问完即开工，生成中遇到小决策自行按规范摘要拍板并在交付时说明）。
 
 ### 3.4 《页面方案卡》门禁（确认前一行代码都不写）
 
 把前几轮的结论收成一张卡给用户拍板，模板与示例见 [references/page-delivery.md](references/page-delivery.md) §1。必含：
 
 - 页面类型与路由；页面清单（多页时逐页一条）
+- **页面文件路径与命名（用户已确认）**：模块目录 + 列表页文件名 + 详情页目录与文件名，逐条列出；未经确认不得写代码
 - 新增/改动文件清单（完整路径 + 每个文件的作用），含 mock 文件与交付报告
 - 复用的既有组件（实名字）+ **原型元素 → 组件映射**（原型单元 → 用哪个组件 → 既有还是新增）
 - 数据口径与 **mock 字段表**（字段 / 类型 / 示例 / 来源：原型、PRD 或待确认）
@@ -189,8 +204,32 @@ Step 7 交付（`report.md` 落盘 + 页面↔路由映射 + mock/待确认清�
 
 - **依赖白名单**：只用 `package.json` 已声明的依赖；需新增走「说明理由 → 用户同意 → 安装 → 写进报告」，不改既有版本
 - **样式边界**：不改全局样式/主题/布局/入口注册，不新增全局级覆盖；页面样式只落本页（scoped 优先），颜色优先用主题变量以保暗黑模式
+- **深浅主题适配（死规定，不询问、直接执行）**：生成任何页面都要适配目标项目的深浅主题切换，**图表 / 看板 / 大屏页必查**。先读项目主题机制（本项目：`src/theme/**` + `src/stores/themeConfig.ts`——`themeConfig.isIsDark` 切 `<body data-theme="dark">`，`dark.scss` 覆盖 `--el-*` / `--next-*`）：表面色一律 `var(--el-*)`（禁写死 `#fff` / `#303133`）；图表 option / 专用组件内的坐标轴 / 网格 / 图例 / tooltip 颜色随 `isIsDark` 重算，并把 `isIsDark` 传给所用图表组件（专用组件优先：`PieChart` / `LineChart` / `barCharts`；`ChartUnit` 仅兜底）；自绘 SVG / 大屏背景同样给暗色分支。此项**不进「待确认」清单**，直接做
 - **复用与外观**：项目有封装的组件必须用封装的，用法抄黄金样例；**原型外观与既有组件冲突时保持组件默认外观**，差异写进报告
-- **mock 与接口口子**：纯页面口径不写任何请求代码，mock 只放本页、字段对齐原型列；待替换处统一标 `// TODO: 接口对接 —— GET /xxx`
+- **图表组件优先级（硬规则）**：图表先按类型选项目 `src/components/echarts/` 的专用组件——饼图/环形 `PieChart`（内外环 `InPieChart`）、柱状/折线/面积/堆叠/多系列 `LineChart`、单系列柱 `barCharts`、水球 `LiquidFillChart`；**`ChartUnit` 仅在专用组件表达不了时兜底**，且须在方案卡与报告写明原因。禁止图省事一律 `ChartUnit` + 手写 option。详见 [references/code-discipline.md](references/code-discipline.md) §3.1.2
+- **面包屑是硬性要求（死规矩，优先级高于原型头部设计）**：每个业务页面入口文件（`index.vue`、`page/*.vue`、看板/大屏入口页）的根容器，**第二个元素必须是 `<view-breadcrumb></view-breadcrumb>`**；**它下面的元素才是页面主内容**。原型若自绘了页面标题栏/顶部标题区，面包屑照样必须有，原型头部降级为面包屑下方的内容区标题。照 `src/views/compliance/comp-risk-detection/index.vue` 的写法（默认**不传 `:list`**、**不加包裹元素**、**不加业务样式类**，直接作为页面根的第二级子元素）：
+
+  ```vue
+  <!-- ✅ 页面根（第一级）→ 面包屑（第二级） -->
+  <div class="table-container">
+    <view-breadcrumb />
+    <table-unit ... />
+  </div>
+
+  <!-- ❌ 传 :list + 外包 div + 业务类 -->
+  <div class="table-container net-expose-board">
+    <div class="breadcrumb-bar">
+      <view-breadcrumb :list="breadcrumbList" />
+    </div>
+  </div>
+  ```
+
+  原型上面包屑带容器背景/描边/间距时，按外观纪律保持组件默认并写进报告；确需传 `:list` 或换结构，先问用户。其余全局组件的既定用法记在 [references/code-discipline.md](references/code-discipline.md) §3.1。
+- **搜索区与表格组件是「定式调用」，参数键名不许换词（硬规则）**：
+  - **`search-box`**：外面**必须**包一层 `<div class="form-container">`；`form` 数组元素只认 `label` / `type`（`FormItemType.*` 枚举）/ `prop` / `placeholder` 四个键，**下拉选项键是 `option`（单数，没有 s）**，值为 `[{ label, value }]`；`searchAction` 按钮只认 `mode` / `title` / `type`（`ButtonTypeEnum.*`）/ `plain` / `link` / `size`（`ButtonSizeEnum.*`）/ `icon` / `iconImage` / `handler`（点击事件固定叫 `handler`，按钮文字固定叫 `title`）；「重置/搜索」由组件自带，不再配。
+  - **`table-unit`**：`columns` 用 `ref<any>` 数组，字段名固定 `dataIndex`、列名固定 `title`（不是 `prop` / `label`），可选 `width` / `fixed` / `align` / `cellSlot` / `headerSlot`；`cellSlot` 必须以 `_cell` 结尾、`headerSlot` 必须以 `_header` 结尾；操作列固定 `{ dataIndex: 'operate', title: '操作', width: 180, fixed: 'right' }` 并由默认插槽 `<template v-slot="{ record }">` 渲染；序号用 `:isIndex="true"`，不手写序号列。
+  - 换词/错键名**组件不报错但会渲染失效**（列空白、插槽不生效、按钮点不动），属于交付前自检必查项。完整定式见 [references/code-discipline.md](references/code-discipline.md) §3.1.3 / §3.1.4。
+- **mock 与接口口子**：纯页面口径不写任何请求代码；**mock 只能放在对应的业务页面目录里**（如 `src/views/<域>/<模块>/<页面>/data.ts` 或页面脚本顶部），**禁止上浮到模块目录 / 业务域目录 / 全局 mock 目录**——一次给整个模块原型时，模块级 mock 会被多页争用、互相覆盖字段。字段对齐原型列；待替换处统一标 `// TODO: 接口对接 —— GET /xxx`。详见 [references/code-discipline.md](references/code-discipline.md) §4.1
 - **不越界**：不改与本任务无关的文件，不顺手"优化"项目，不碰本任务之外的历史代码
 
 ### 5.1 新项目：脚手架
@@ -198,7 +237,7 @@ Step 7 交付（`report.md` 落盘 + 页面↔路由映射 + mock/待确认清�
 用官方脚手架命令建项目（命令清单见 [references/stack-recommendations.md](references/stack-recommendations.md)），不要手写脚手架文件。然后：
 
 1. 安装依赖（按 lockfile 优先级选包管理器：pnpm > yarn > npm）
-2. 按参考项目规范摘要调整目录结构（`src/api`、`src/components`、`src/pages|views`、`src/router`、`src/types`、`src/mocks`）
+2. 按参考项目规范摘要调整目录结构（`src/api`、`src/components`、`src/pages|views`、`src/router`、`src/types`）；**mock 不单独建目录**，跟随业务页面存放在页面目录内（见 code-discipline §4.1）
 3. 落设计令牌并产出规范文档：Tailwind 方案进 `tailwind.config` 扩展；CSS 方案进 `src/styles/variables.css`；两种方案统一附机器可读 `src/styles/tokens.json` 与 `docs/design.md`（令牌取值与使用说明）——**取值以 Step 3.3 用户确认的令牌方案为准**；让下一个项目探测时有文档可依，形成闭环
 4. 配置 lint（沿用参考项目的规则集，没有则用各框架官方推荐）
 
@@ -214,12 +253,17 @@ Step 7 交付（`report.md` 落盘 + 页面↔路由映射 + mock/待确认清�
 
 对用户圈选的每个页面：
 
+0. **先判页面类型，再定布局基准**（原型不是逐像素合同）：
+   - **列表页**（搜索 + 表格 + 分页 + 行操作）：布局照项目黄金样例 `src/views/compliance/comp-risk-detection/index.vue`——面包屑 → 搜索区 → 表格/分页 → 弹窗抽屉；原型只提供字段与交互
+   - **详情页**（查看/新增/编辑）：布局照同目录 `page/comprisk-detail.vue` 或 `comp-assess-management/issue-management/page/detail.vue`——面包屑 → `dp` 详情外壳 → `dl.dl-container-position` 分区
+   - **图表为主**（看板/大屏/报表）：图表形态与布局比例可沿用原型、也可按表达需要自由发挥（**图表按类型选专用组件**：`PieChart` / `LineChart` / `barCharts` / `LiquidFillChart`，`ChartUnit` 仅兜底；卡片样式沿用项目既有）；**但面包屑硬性要求与全局组件纪律不豁免**
+
 1. **组件拆分**：按设计意图的 structure 拆成组件树，标注哪些映射到 UI 库组件、哪些自写
-2. **实现页面**：布局 → 组件 → 样式（对齐 tokens）→ 交互（对齐 interactions）
-3. **类型与数据**：fields → TS 类型 + 本页 mock（放本页目录，字段与原型/表格列对齐）；按 3.3 确认的数据口径决定是否落请求函数，待替换处统一标 TODO
+2. **实现页面**：布局 → 组件 → 样式（对齐 tokens）→ 交互（对齐 interactions）。列表页的搜索区、表格、分页一律走 `search-box` / `table-unit` 定式（见 5.0），参数键名照抄，不自造
+3. **类型与数据**：fields → TS 类型 + 本页 mock（**只放该业务页面目录**，不上浮到模块目录，字段与原型/表格列对齐）；按 3.3 确认的数据口径决定是否落请求函数，待替换处统一标 TODO
 4. **每完成 1-2 页就跑一次 Step 6 验证**，尽早暴露问题，不要全部写完才验证
 
-禁止事项：不删改目标项目里与本任务无关的文件；不改既有全局样式/主题除非用户确认；mock 数据字段不得超出设计意图的 fields（缺字段问用户）；同一页面内不重复实现两种表格/两种表单。
+禁止事项：不删改目标项目里与本任务无关的文件；不改既有全局样式/主题除非用户确认；mock 数据字段不得超出设计意图的 fields（缺字段问用户）；mock 文件不得放到模块/业务域/全局目录；同一页面内不重复实现两种表格/两种表单；不用手写 `el-table` 替代 `table-unit` 做业务列表。
 
 ### 5.4 可选：接口调用方式与 API 工具对接
 
@@ -243,7 +287,8 @@ Step 7 交付（`report.md` 落盘 + 页面↔路由映射 + mock/待确认清�
    - **长尾页**＝其余页面 → 只验"路由可渲染"（HTTP 200 + 截图留存），不做对比循环；交付时截图照常展示
 5. **修复循环（仅关键页）**：不一致 → 修复 → 重截 → 再比，**默认最多 2 轮**；仍不一致的项列入交付时的待确认清单，附对比图说明差异原因
 6. **uni-app/Taro**：编译到 H5 端做浏览器验证；**Flutter**：无浏览器验证条件，降级为 `flutter analyze` + `flutter build` 构建级验证并向用户说明降级
-7. **提交前自检**：按 [references/page-delivery.md](references/page-delivery.md) §3 逐条过一遍——import 是否都真实存在、mock 是否标注、全局层是否零改动、lint 是否通过
+7. **深浅主题回归（硬性）**：切换 `themeConfig.isIsDark`，确认页面背景 / 卡片 / 文字 / 表格 / 表单 / 图表全部可读，且图表确实重绘（`ChartUnit` / 自绘图表走各自 `isDark` 分支，不靠 CSS 兜底）
+8. **提交前自检**：按 [references/page-delivery.md](references/page-delivery.md) §3 逐条过一遍——import 是否都真实存在、mock 是否标注、全局层是否零改动、lint 是否通过
 
 ## 7. 交付
 
@@ -271,6 +316,14 @@ Step 7 交付（`report.md` 落盘 + 页面↔路由映射 + mock/待确认清�
 | 现有项目 dev 起不来 / 依赖缺失 | **先如实报告**并问「先修环境，还是先出代码不启动验证」；不顺手改项目来"修" |
 | 要引用的图 / 组件 / 工具 / 字段找不到 | 汇成**一张清单**问用户（要文件 / 给路径 / 先用替代）；禁止臆造路径、base64 或外链占位图 |
 | 原型外观与既有组件不一致（面包屑/搜索区/表格等） | 保持组件默认外观，不改组件、不加包装类覆盖；差异写进报告 |
+| 原型把面包屑画进带背景/描边的容器，或页面里出现了 `breadcrumbList` | `view-breadcrumb` 默认不传 `:list`、不套包装层、不加业务类（如 `net-expose-board`），直接平铺为页面根的第二级元素；仅用户明确要求时才传 `:list` 或改结构 |
+| 页面里出现了 `breadcrumbList` 数据/路由拼装代码 | 删掉：面包屑由 `view-breadcrumb` 自取路由，页面不维护该数据 |
+| 原型自绘了页面标题栏/顶栏，页面里没有面包屑 | **补齐** `<view-breadcrumb></view-breadcrumb>` 作为页面根第二级元素（硬性，优先级高于原型头部）；原型头部降级为面包屑下方的内容区标题，差异写进报告 |
+| 列表页/详情页照原型自绘了搜索区或详情布局 | 改为照项目黄金样例（`comp-risk-detection`）的布局；原型只提供字段与交互，差异写进报告 |
+| `search-box` 没有 `form-container` 包裹，或 `form`/`searchAction` 里出现 `name`/`key`/`field`/`options`/`text`/`click` 之类键名 | **直接改**（不询问、不入待确认）：外层补 `<div class="form-container">`，键名统一为 `label`/`type`/`prop`/`placeholder`、`option`（单数）、`mode`/`title`/`type`/`handler`；组件对错键名是静默失效，不会报错 |
+| `table-unit` 的 `columns` 用了 `prop`/`label`，或 `cellSlot`/`headerSlot` 不以 `_cell`/`_header` 结尾 | **直接改**：列键改 `dataIndex`/`title`，插槽名补约定后缀；操作列固定 `dataIndex: 'operate'` + `fixed: 'right'` |
+| mock 被放进模块目录、业务域目录或 `src/mocks/` | 移到对应业务页面目录；确认哪些只是纯静态字典（跨页共享）再单独处理 |
+| 页面或图表写死浅色（`#fff` / `#303133` 等） | **直接改**（不询问、不入待确认）：表面色换 `var(--el-*)`，图表 option 按 `themeConfig.isIsDark` 重算并传 `:is-is-dark`，自绘部分补暗色分支 |
 | 需要 `package.json` 之外的依赖 | 说明理由 → 用户同意 → 安装 → 写进报告；不升级既有依赖版本 |
 | 用户要求"顺便优化项目"或一次多页 | 只做已圈选范围；顺带改动的建议列清单，经确认后另行执行 |
 | 用户不要交付文档 | 改在对话内给同结构摘要，不落盘 |

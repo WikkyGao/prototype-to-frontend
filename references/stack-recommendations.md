@@ -34,7 +34,7 @@
 
 - 请求层：axios 统一封装（拦截器、类型化 api 函数）；Nuxt 用内置 `$fetch`/`useFetch`
 - 路由：React 用 react-router（文件式可选）；Vue3 用 vue-router；Next/Nuxt 用框架自带文件路由；uni-app/Taro 用框架页面配置
-- Mock：`src/mocks/` 下按模块的 ts 数据 + api 函数内 TODO 标注切换点，不引入重型 mock 框架（用户要求除外）
+- Mock：**跟随业务页面存放**（`src/views|pages/<域>/<模块>/<页面>/data.ts` 或页面脚本顶部），api 函数内 `TODO` 标注切换点，不引入重型 mock 框架（用户要求除外）；**不建 `src/mocks/` 这类全局 mock 目录**（见 [code-discipline.md](code-discipline.md) §4.1）
 - 包管理器：lockfile 优先（pnpm-lock → pnpm，yarn.lock → yarn，否则 npm）
 
 ## 3. 推荐的呈现方式（选择题式提问）

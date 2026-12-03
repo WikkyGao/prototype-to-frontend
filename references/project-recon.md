@@ -34,7 +34,7 @@
 - 技术栈与版本 / 包管理器 / 脚本与端口
 - 入口与全局注册（全局组件、指令、图标前缀、语言）
 - 路由方式 + 新增页面是否需要注册
-- 页面目录与命名（页面 / 页面私有组件 / 类型 / mock / 样式）
+- 页面目录与命名（页面 / 页面私有组件 / 类型 / mock / 样式）；**mock 归位到页面目录**，不写"模块级 mock 目录"作为结论
 - 可复用组件清单（名称 → 用途 → 关键 props 与插槽）
 - 样式方案与可用变量；**哪些区域禁改**
 - 数据口径现状（已有请求层 / 纯页面 mock / 无）
@@ -67,6 +67,8 @@
 - README、注释、历史遗留引用不可当作事实源（例如已从 `package.json` 移除却仍被旧文件 import 的库）；**以 lockfile 与入口实际 import 为准**
 - 目录里存在 ≠ 全局已注册：全局组件以入口注册为准，否则必须显式 `import`
 - 原型只是参考：既有组件的外观约束优先（见 [code-discipline.md](code-discipline.md) §3「外观纪律」）
+- **历史 mock 位置不能当模板**：即使项目里存在模块级 `data.ts` 或 `src/mocks/**`，新生成的页面 mock 也必须放自己的业务页面目录（见 [code-discipline.md](code-discipline.md) §4.1）
+- 全局组件的 props 与键名照源码/`types.ts` 读，不按常见命名习惯猜（`search-box` 的 `option` 单数、`table-unit` 的 `dataIndex` 就是典型反例，见 §3.1.3 / §3.1.4）
 - 端口、路径别名、请求前缀这类事实，一律从配置与启动输出取，不从文档抄
 
 ## 7. 摘要粒度示例（Vue 3 + Element Plus 后台项目，节选）
@@ -76,7 +78,7 @@
 ```
 技术栈：Vue 3 <script setup> + TS + Vite + Element Plus（全量注册，zh-cn）+ Pinia + ECharts + SCSS
 别名：@ → src，@views → src/views；入口 src/main.ts，端口以 VITE_PORT 为准（当前 8080）
-全局注册：table-unit（列表表格）、search-box（搜索区+顶部按钮）、view-breadcrumb（面包屑）、dp（详情外壳）
+全局注册：table-unit（列表表格）、search-box（搜索区+顶部按钮）、view-breadcrumb（面包屑，默认不传 :list，直接作页面根的第二级元素）、dp（详情外壳）
 路由：后端菜单下发，src/router 用 import.meta.glob 收集 src/views/**/*.{vue,tsx}，新增页面无需改路由
 目录：src/views/<业务域>/<模块>/{index.vue,data.ts,types.ts,page/*,components/*}
 黄金样例：列表页 src/views/compliance/comp-risk-detection/index.vue；详情页同目录 page/comprisk-detail.vue

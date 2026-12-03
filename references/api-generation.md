@@ -26,7 +26,7 @@
 ## 2. 前端调用方式（必产出）
 
 - `src/api/<模块>.ts`：`fetchXxx`/`createXxx` 命名（沿用目标/参考项目模式），走统一 `request` 封装
-- mock 切换：函数内 `// TODO: 切换真实接口` + mock 数据就近放 `src/mocks/`，与 §5.3 的 mock 约定一致
+- mock 切换：函数内 `// TODO: 切换真实接口` + mock 数据跟随业务页面存放（本页 `data.ts`），与 [code-discipline.md](code-discipline.md) §4.1 的 mock 约定一致；**不新建 `src/mocks/` 全局 mock 目录**
 - `docs/api-usage.md`，每个接口一节：
 
 ```markdown
