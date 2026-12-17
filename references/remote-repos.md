@@ -20,7 +20,7 @@ git ls-remote --heads <仓库URL> >/dev/null 2>&1 && echo "可访问" || echo "�
 
 - 可访问 → 直接克隆
 - 不可访问 → 给接入指引（`glab auth login` / ssh key / https personal access token 塞进 URL 或 credential helper）；用户不想配 → 请其手动克隆到本地后给路径，走本地流程
-- **不要把 token 明文写进任何落盘文件**（命令行临时用可以，索引入库不行）
+- **不要把 token 明文写进任何落盘文件**（命令行临时用可以，索引入库不行）；《项目画像》与索引一样不得包含凭据
 
 ## 2. 场景A：参考仓库（浅克隆 + 缓存）
 
@@ -29,7 +29,7 @@ git clone --depth 1 --single-branch --branch <ref，默认默认分支> \
   <仓库URL> ~/.prototype-to-frontend/cache/<name>
 ```
 
-- 克隆后按 [reference-projects.md](reference-projects.md) §2 的提取清单学习，产出规范摘要
+- 克隆后按 [reference-projects.md](reference-projects.md) §2 的提取清单学习，产出规范摘要；若参考仓库自身已带《项目画像》，可读取它辅助学习，但不得把它当目标项目画像
 - 学习结果回写索引清单：条目含 `remote`、`ref`、`cachePath`，下次免克隆免重读
 - 缓存刷新（条目超过有效期或用户要求最新代码时）：
 
@@ -51,8 +51,10 @@ git clone <仓库URL> [<目录名，默认仓库名>]   # 完整克隆：保证�
 - **克隆后必须确认工作区干净**（`git status --porcelain` 为空）才开始生成；刚克隆必干净，用户中途改过则按边界表处理
 - **分支纪律**：默认从基线分支（默认分支或用户指定）切出特性分支工作（`git switch -c feat/ptf-<来源>-<MMDD>`，如 `feat/ptf-pen-users-1016`）。用户**显式指定**目标分支（含默认分支）时按其指定执行并在交付时注明——分支选择是用户的仓库主权，可以让渡；但 §5 的 push/强推红线不可覆盖
 
-- 克隆目录即"已有项目"：走 SKILL.md §5.2 融入流程（探测规范、沿用其路由/UI 库/请求层）
-- monorepo：先做 §4 前端根定位，页面/组件放进前端根的既有目录结构，不动仓库其他子项目
+- 克隆目录即“已有项目”：先按 [project-profile.md](project-profile.md) §2 查找克隆下来的《项目画像》与 AI/文档约定目录；有则校验新鲜度，没有则走 Recon 生成。随后按 SKILL.md §5.2 融入（沿用其路由/UI 库/请求层）
+- 切换到不同分支/ref 后，旧画像可能对应另一份代码：不要直接沿用；按 [project-profile.md](project-profile.md) §4 重新校验，无法确认时按过期/重建处理
+- 克隆仓库不含画像（项目选择忽略画像文件）时，按 §0.1 的“画像不存在”分支生成到约定的 AI/文档目录；不要为了固化画像而擅自改 `.gitignore`
+- monorepo：先做 §4 前端根定位，画像作用域是该前端根，页面/组件放进前端根的既有目录结构，不动仓库其他子项目
 
 ## 4. monorepo 前端根定位
 
@@ -90,6 +92,7 @@ gh pr create --head <特性分支> --title ... --body ...
 
    无对应 CLI → 给出网页 URL：GitLab `<仓库地址>/-/merge_requests/new?merge_request[source_branch]=<分支>`，GitHub `<仓库地址>/compare/<分支>?expand=1`
 5. `git add` 只加本任务涉及的文件，**不使用 `git add -A`**（避免裹挟无关文件）
+6. **画像文件的归属**：若项目决定把画像提交到版本库，则它就是本任务相关文件，按用户确认纳入提交并展示其 diff；若项目选择忽略它，则保持忽略，不 `git add --force`、不修改 `.gitignore`。提交前在 `git status --short` 里明确指出画像文件是“纳入/未纳入”，不要静默处理
 
 **红线**：commit、push、建 MR 三个动作都必须用户明确选择后才执行；任何情况下禁止强推（`--force`）；push 只可推向用户明确选择的分支（含其显式指定的默认分支）。
 

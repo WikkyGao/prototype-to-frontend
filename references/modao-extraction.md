@@ -37,6 +37,8 @@
 
 **交互盲区**：墨刀产物不携带结构化交互数据——interactions 靠 DOM 推断（onclick/href/表单控件），推断项计入 `ambiguous`，Step 3.2 集中让用户确认。
 
+从渲染/配色取到的令牌是设计意图；Build 阶段按 [project-profile.md](project-profile.md) 映射到目标项目令牌系统，不直接覆盖项目全局主题。
+
 ## 5. 常见错误
 
 | 症状 | 处理 |

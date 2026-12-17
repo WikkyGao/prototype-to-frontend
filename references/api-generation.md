@@ -1,32 +1,35 @@
 # 可选流程：接口调用方式与 API 工具对接
 
-触发：SKILL.md §5.4（用户要求，默认不跑）。三条原则：
+触发：SKILL.md §5.4（用户要求，默认不跑）。四条原则：
 
-1. **接口从设计意图反推**——fields 定请求/响应结构，interactions 定接口行为；原型和 PRD 都没写的接口不生成
-2. **mock 先行**——真实后端就绪前不阻塞前端，每个调用函数留明确的切换点
-3. **不绑定单一工具**——对外产物统一走 OpenAPI 3.1（单一事实源），Apifox/YApi/PingCode/Swagger 工具链都能接
+1. **接口从设计意图反推，但只能作为待确认提案**——fields 定请求/响应结构，interactions 定接口行为；原型和 PRD 都没写的接口不生成，不把提案伪装成既有 API
+2. **沿用项目请求层**——请求封装、API 目录、函数命名、类型位置、mock 机制以 [《项目画像》](project-profile.md) 的证据为准；不新建第二套请求层，不擅自引入依赖
+3. **mock 先行**——真实后端就绪前不阻塞前端，每个调用函数留明确的切换点
+4. **不绑定单一工具**——对外产物统一走 OpenAPI 3.1（单一事实源），Apifox/YApi/PingCode/Swagger 工具链都能接
 
 ## 1. 接口清单反推
 
-从设计意图推导，逐页整理成表（含在 `docs/api-usage.md` 开头）：
+从设计意图推导，逐页整理成表（含在 `docs/api-usage.md` 开头）。每条都标 **提案 / 待后端确认**，不得写成已经存在的接口：
 
-| 交互（来自 interactions） | 接口 | 说明 |
-|---|---|---|
-| 列表筛选/分页 | `GET /devices?keyword=&status=&page=&pageSize=` | 查询参数对应筛选字段 |
-| 查看详情 | `GET /devices/{id}` | 跳转目标未定 → 进待确认 |
-| 表单提交 | `POST /inspections` | 请求体 = 表单字段 |
+| 交互（来自 interactions） | 接口（提案） | 说明 | 状态 |
+|---|---|---|---|
+| 列表筛选/分页 | `GET /devices?keyword=&status=&page=&pageSize=` | 查询参数对应筛选字段 | 待确认 |
+| 查看详情 | `GET /devices/{id}` | 跳转目标未定 → 进待确认 | 待确认 |
+| 表单提交 | `POST /inspections` | 请求体 = 表单字段 | 待确认 |
 
 推导规则：
 
 - path 用资源英文复数（device → /devices）；字段名沿用设计意图的 TS 命名
-- 请求体 = 表单字段；响应体 = 页面展示字段；类型直接复用 `src/types/`
-- method/路径风格拿不准 → 照参考项目 api 层的既有风格；没有参考 → REST 惯例并在 api-usage.md 标注"待后端确认"
-- PRD"本期不做"的（登录/权限等）不生成；缺字段来源时整条接口进待确认，不编
+- 请求体 = 表单字段；响应体 = 页面展示字段；类型位置按项目画像（默认复用项目已有类型目录），不复制一套
+- method/路径风格以目标画像的 API 层证据为准；没有证据 → 参考已确认的参考项目风格，或 REST 惯例并在 api-usage.md 标注“待后端确认”
+- PRD“本期不做”的（登录/权限等）不生成；缺字段来源时整条接口进待确认，不编
+- 已经有后端契约/OpenAPI 时，以契约为准，不再从页面字段猜
 
 ## 2. 前端调用方式（必产出）
 
-- `src/api/<模块>.ts`：`fetchXxx`/`createXxx` 命名（沿用目标/参考项目模式），走统一 `request` 封装
-- mock 切换：函数内 `// TODO: 切换真实接口` + mock 数据跟随业务页面存放（本页 `data.ts`），与 [code-discipline.md](code-discipline.md) §4.1 的 mock 约定一致；**不新建 `src/mocks/` 全局 mock 目录**
+- API 目录、文件命名、函数签名与 TS 类型位置按目标画像的请求层证据；新项目没有依据时先确认，不新建“第二套”请求封装
+- mock 切换：函数内 `// TODO: 切换真实接口`；mock 数据放项目既有 mock 机制/约定位置（纯页面 mock 仍跟随页面目录），不硬编码 `src/mocks/`
+- 生成物只是“接口调用提案 + 调用文档”，不宣称后端已存在这些接口，也不把未确认接口接进真实请求分支
 - `docs/api-usage.md`，每个接口一节：
 
 ```markdown
@@ -65,9 +68,10 @@ const { list, total } = await fetchDevices({ keyword, status, page: 1, pageSize:
 
 ### 3.1 生成 openapi.json（所有工具共用的事实源）
 
-- `info`：title 用项目名，version 对齐 PRD 版本；`servers` 填占位（如 `http://localhost:<dev端口>/api`）并注明是占位
+- `info`：title 用项目名/画像中的项目元信息，version 对齐 PRD 版本；`servers` 填占位（如 `http://localhost:<dev端口>/api`）并注明是占位
 - `paths`：第 1 节接口清单逐条落；`components.schemas`：复用第 2 节 TS 类型转 schema
 - 描述字段写中文字段说明（来自 PRD/原型的 label），便于在工具里直接读
+- 所有接口在 description 中标注“提案/待后端确认”；不要写成既有能力
 - 交付前跑 `npx @apidevtools/swagger-cli validate` 校验
 
 ## 4. 边界

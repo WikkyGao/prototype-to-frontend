@@ -124,6 +124,8 @@ execute({
 | TakeScreenshot | baseline |
 | 无 context 的交互推断、空字段 | ambiguous |
 
+这里产出的 `tokens` 是**设计意图**，不是目标项目的令牌定义。Build 阶段按 [project-profile.md](project-profile.md) 把设计值映射到目标项目的令牌系统；不直接覆盖目标项目的全局主题。
+
 ## 6. 常见错误
 
 | 症状 | 处理 |

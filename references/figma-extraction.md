@@ -38,6 +38,7 @@
 
 - 选区驱动：Remote 基于用户复制的 selection 链接；Desktop 基于桌面端当前选中——开始前提示用户选中目标 frame
 - **交互盲区**：Figma 原型的原型连线（prototype flows）不走这些工具——interactions 只能从图层命名推断（`btn-`/`input-`/`tab-` 等前缀），推断结果全部计入 `ambiguous`，Step 3.2 提前告知用户确认量
+- 提取的 tokens 是设计意图；Build 阶段按 [project-profile.md](project-profile.md) 映射到目标项目令牌系统，不直接覆盖项目全局主题
 
 ## 4. 提取（REST 兜底路径）
 

@@ -1,61 +1,178 @@
-# 新项目技术选型推荐
+# 技术栈基线与新项目附录
 
-用户偏好栈（推荐菜单的优先项，场景不冲突时优先从这里选）：
-**React+Vite+TS / Vue3+Vite+TS / Next.js/Nuxt / uni-app/Taro / Flutter**
+## 目录
 
-## 1. 场景 → 推荐逻辑
+- 1. 适用边界与优先级
+- 2. 默认工程基线
+- 3. Vue3 + TS 基线最小工程约定（画像探测不到时的回退值）
+- 4. 禁止事项
+- 附录 A：新项目选型（仅在用户明确要新建项目时）
 
-| 场景（从 PRD/原型判断） | 首选 | 理由 |
-|---|---|---|
-| 管理后台 / 内部系统（表格+表单+权限） | Vue3+Vite+TS（Element Plus）或 React+Vite+TS（AntD） | 生态成熟、组件全；参考项目是哪个栈就跟哪个栈 |
-| 官网 / 内容站 / 需要 SEO | Next.js（React 味）或 Nuxt（Vue 味） | SSR/SSG；团队 React 背景选 Next，Vue 背景选 Nuxt |
-| 小程序 / 多端统一（微信支付宝 H5 App） | uni-app（Vue 味）或 Taro（React 味） | 一码多端；按团队栈味二选一 |
-| 纯移动 App、重动画/高性能跨端 | Flutter | 自绘引擎，性能与一致性最好 |
-| 营销活动页 / 高交互单页 | React 或 Vue3 + Vite | 轻快 SPA |
-| 原型明显是移动端 H5 但无多端诉求 | React/Vue3 + Vite + 移动端 UI 库 | 不必上多端框架 |
+## 1. 适用边界与优先级
 
-判断线索：PRD 提到"小程序/微信/多端"→ 多端框架；提到"SEO/收录/官网"→ SSR 框架；原型画布 375 宽 → 移动端；1440 宽+表格 → 后台。
+**二开项目一律沿用其现有技术栈。** 判断依据是目标项目的 [《项目画像》](project-profile.md) 与证据，不是本文件的默认值。
 
-**参考项目存在时**：推荐项直接跟随参考项目的栈（学规范的价值最大），把"跟随参考项目"作为首选项并说明。
+优先级：
 
-## 2. 各栈速查
+1. **目标项目已有技术栈**（以画像证据为准）
+2. **Vite + Vue3 + TypeScript 默认基线**（仅新建项目且没有更明确的选择时）
 
-| 栈 | 脚手架命令 | UI 库默认 | 状态管理 | 验证方式（Step 6） |
-|---|---|---|---|---|
-| React+Vite+TS | `npm create vite@latest <name> -- --template react-ts` | Ant Design（后台）/ shadcn+Tailwind（C 端） | Zustand（轻）/ Redux Toolkit（重） | 浏览器级 |
-| Vue3+Vite+TS | `npm create vite@latest <name> -- --template vue-ts` | Element Plus（后台）/ Naive UI | Pinia | 浏览器级 |
-| Next.js | `npx create-next-app@latest <name> --ts --app` | shadcn/ui + Tailwind | Zustand / React Query | 浏览器级（dev server） |
-| Nuxt | `npx nuxi init <name>` | Element Plus / Naive UI | Pinia | 浏览器级（dev server） |
-| uni-app（Vue3+TS） | `npx degit dcloudio/uni-preset-vue#vite-ts <name>` | uni-ui / wot-design-uni | Pinia | **编译 H5 端做浏览器级** |
-| Taro | `npm create taro@latest <name>` | NutUI | 按框架（Redux/Zustand） | **编译 H5 端做浏览器级** |
-| Flutter | `flutter create <name>` | Material 3 / Cupertino | Riverpod / Provider | 构建级（`flutter analyze` + `flutter build web/apk`），向用户说明降级 |
+- 已有目标项目时，无论画像探测到 Vue、React 还是其他栈，都沿用现有栈；**不因默认基线、参考项目或“更新技术栈”式建议改造项目**。
+- 已有项目的技术栈证据不足 → 先补定向勘察/问用户，不套用默认基线。
+- 用户明确要求把现有项目迁移到另一技术栈：这是独立的迁移任务，先说明影响范围、依赖与验证代价，确认后另行执行；不属于本 skill 的默认生成流程。
+- 参考项目的技术栈只能在新建项目、用户明确选择跟随它时采用；不得覆盖已有目标项目的技术栈，也不作为迁移依据。
 
-通用配套（除 Flutter 外）：
+## 2. 默认工程基线
 
-- 请求层：axios 统一封装（拦截器、类型化 api 函数）；Nuxt 用内置 `$fetch`/`useFetch`
-- 路由：React 用 react-router（文件式可选）；Vue3 用 vue-router；Next/Nuxt 用框架自带文件路由；uni-app/Taro 用框架页面配置
-- Mock：**跟随业务页面存放**（`src/views|pages/<域>/<模块>/<页面>/data.ts` 或页面脚本顶部），api 函数内 `TODO` 标注切换点，不引入重型 mock 框架（用户要求除外）；**不建 `src/mocks/` 这类全局 mock 目录**（见 [code-discipline.md](code-discipline.md) §4.1）
-- 包管理器：lockfile 优先（pnpm-lock → pnpm，yarn.lock → yarn，否则 npm）
+仅在**用户明确要新建项目**且没有目标项目可沿用时使用（新项目选型见附录 A）。没有用户明确选择其他框架时，默认推荐：
 
-## 3. 推荐的呈现方式（选择题式提问）
+- **Vite + Vue3 + TypeScript**；
+- **组合式 API**；
+- 单文件组件使用 **`<script setup lang="ts">`**；
+- **TypeScript 严格模式**：`tsconfig` 开启 `strict: true`，不通过关闭严格检查或大面积 `any` 绕过类型问题；
+- 用官方脚手架 `npm create vite@latest <name> -- --template vue-ts` 创建；
+- 包管理器按 lockfile 优先级（`pnpm-lock` → pnpm，`yarn.lock` → yarn，否则 npm）。
 
-首选项 = 推荐项，带一句理由。示例（后台场景）：
+默认只为脚手架必需的依赖开绿灯；路由、状态等配套库是否安装，列入确认轮/方案卡，用户同意后再加。默认不预装 UI 组件库、原子类框架、状态库或请求库。
 
-> 问题：新项目使用哪个技术栈？
-> - Vue3 + Vite + TS + Element Plus（推荐——管理后台场景，表单表格组件全，参考项目 vue-admin 也是 Vue3）
-> - React + Vite + TS + Ant Design
-> - 其他（自行说明）
+## 3. Vue3 + TS 基线最小工程约定（画像探测不到时的回退值）
 
-样式方案问法（规范确认的一部分）：
+> **这些只是画像探测不到时的回退值，不是项目事实。**
+> 仅用于“用户明确要新建项目，且画像/参考项目没有给出约定”的情况；已有二开项目缺少依据时先问用户，不用本节覆盖其现有约定。写进画像时标 `来源：default`，用户明确选择时标 `来源：用户决定`。
 
-> - Tailwind CSS（推荐——原子类，与 .pen 导出的 html-tailwind 对应好）
-> - SCSS / CSS Modules（跟随参考项目时默认此项）
-> - UI 库默认样式为主，少写自定义样式
+### 3.1 TS 配置
 
-含 Flutter 的推荐选项，文案必须带「仅构建级验证，视觉一致性不保证」——让用户在选择的那一刻就知情，而不是交付时才发现。
+- `tsconfig` 开启 `strict: true`；禁止为通过构建而关闭严格模式。
+- 不使用 `// @ts-ignore` 或 `any` 批量消音；确实需要放宽时在方案卡/报告说明原因和范围。
+
+### 3.2 目录
+
+目标前端根的默认骨架：
+
+```text
+src/
+├── main.ts
+├── App.vue
+├── api/            # 请求封装 + 接口模块（纯页面/未接接口时可不建）
+├── assets/
+├── components/     # 跨页通用组件
+├── composables/    # 跨页 composable（无共享逻辑时可不建）
+├── layouts/        # 布局外壳（单页/无壳层时可不建）
+├── router/         # 路由入口
+├── stores/         # 跨页共享状态（无共享状态时可不建）
+├── styles/         # 全局样式入口、变量/令牌
+├── types/
+├── utils/
+└── views/          # 页面
+    └── <domain>/<module>/index.vue
+```
+
+- 页面私有组件/类型/本页数据放页面自己的目录，不上浮到 `views/` 根。
+- 不默认创建 `src/mocks/`；纯页面 mock 跟随页面目录。
+- 没有内容的目录不预建；新增目录要写进方案卡。
+
+### 3.3 路径别名
+
+- 只用 `@` → `src`；`vite.config.ts` 的 `resolve.alias` 与 `tsconfig` 的 `paths` 保持一致。
+- 不默认添加第二套别名（如 `@views`、`@components`）；用户/参考项目已有别名时按它们来。
+
+### 3.4 路由
+
+- 使用 Vue Router，中央路由入口 `src/router/index.ts`。
+- 路由组件默认懒加载：`component: () => import('@/views/...')`。
+- `meta.title` 等元信息按需要设置；权限守卫只在确有权重需求时添加，不在无需求时造全局守卫。
+- 默认 history 模式；部署环境不支持重写时，先与用户确认是否改 hash 模式。
+- 未使用用户/参考约定的文件式自动路由；新增页面路径先确认，再注册路由。
+
+### 3.5 状态
+
+- 页面内状态优先用 `ref`/`reactive`/`computed`，不把局部表单状态塞进全局 store。
+- 确需跨页共享状态时使用 Pinia，`src/stores/<domain>.ts` 按业务域拆分；需要安装依赖时先在方案卡确认。
+- 没有共享状态就不建 store；不预置空 store、全局大对象或“以后可能用”的状态。
+
+### 3.6 请求层
+
+- 纯页面口径不创建请求代码、不建 `src/api/`。
+- 需要对接接口时，默认在 `src/api/request.ts` 做一层薄封装（默认基于原生 `fetch`，不擅自加请求库），统一 base URL、错误处理与类型；接口函数放 `src/api/<module>.ts`，类型放 `src/types/`。
+- 项目已有请求层时直接沿用，不建第二套；新增请求库/拦截器方案先确认。
+- 接口 method/path/字段在约定前只能作为待确认提案，不臆造、不伪装成既有 API。
+
+### 3.7 样式与令牌
+
+- 页面样式默认 `scoped` CSS，优先用 CSS 自定义属性表达颜色、圆角、间距与字体。
+- 默认产物：`src/styles/index.css`（全局入口）、`src/styles/variables.css`（令牌变量）、`src/styles/tokens.json`（机器可读令牌）、`docs/design.md`（令牌用途与使用说明）；在 `main.ts` 只引入一次全局入口。
+- 不预设 UI 组件库或原子类框架；确需采用时按用户/参考项目选择，并在方案卡列出依赖和样式边界。
+- 不在页面里写全局级覆盖；项目存在深浅主题机制时，令牌与页面样式随主题适配。
+
+### 3.8 Lint / Format
+
+- 默认建议 ESLint（Vue + TypeScript 规则）+ Prettier；配置可用 `eslint.config.js` 与 `.prettierrc`（或项目既有配置）。
+- 提供/沿用 `lint`、`lint:fix`、`format` 脚本；提交前至少跑一次 `lint` 与 `build`。
+- 参考项目/目标项目已有规则集时直接沿用，不同时并存两套互相冲突的规则；不自动格式化整个仓库，只处理本次改动。
+- 这些工具及其依赖属于新建项目配套，安装前列入方案卡，由用户确认。
 
 ## 4. 禁止事项
 
-- 不推荐菜单里没出现过、用户也没提过的冷门栈
-- 不在一个项目里混栈（如 Vue 项目里塞 React 组件库）
-- 不因"新"而推荐未稳定版本（用 create 脚手架默认的稳定大版本）
+- 不得因为默认基线而改造、升级或迁移已有的二开项目。
+- 不得在已有项目画像证据不足时，用默认基线、目录或组件库覆盖它。
+- 不得把参考项目的技术栈当目标项目证据；不得把“常见组合”当用户已确认的依赖。
+- 不推荐菜单之外、用户未提过的冷门栈；不在一个项目里混栈；不因“新”而采用未稳定版本。
+- 不写死项目名、业务字段或 UI 组件库名；项目约定必须回指画像证据；回退值必须标注来源。
+
+## 附录 A：新项目选型（仅在用户明确要新建项目时）
+
+> 二开项目不进入本附录。只有用户明确要新建项目、且没有既有目标项目可跟随时，才在这里选型；默认推荐仍是 Vite + Vue3 + TypeScript。
+
+### A.1 默认推荐
+
+- 默认起点：**Vite + Vue3 + TypeScript**（组合式 API、`<script setup lang="ts">`、TS 严格模式）。
+- 用户没有提出其他框架要求时，首选项就是这个基线，不主动推荐其他栈。
+- 用户明确选择其他框架时，按下面“非默认场景”说明，且不得反过来改变已有项目的技术栈。
+
+### A.2 场景判断
+
+| 场景 | 建议 / 规则 | 说明 |
+|---|---|---|
+| 管理后台 / 内部系统（表格 + 表单 + 权限） | 默认 Vite + Vue3 + TypeScript | 不预设 UI/组件库；按用户选择或参考项目确认 |
+| 营销页 / 高交互单页 | 默认 Vite + Vue3 + TypeScript | 场景硬性需要其他栈时先确认 |
+| 移动端 H5 / 响应式单页 | 默认 Vite + Vue3 + TypeScript | 移动端适配方案在确认轮定 |
+| 官网 / 内容站 / 需要 SEO | 先问是否需要 SSR/SSG；需要时在 Next.js / Nuxt 中让用户选择 | 不用默认 SPA 冒充 SEO 方案，也不擅自切栈 |
+| 小程序 / 多端统一 | 在 uni-app / Taro 中让用户选择；确认后编译 H5 做浏览器验证 | 多端是场景约束，不按默认基线硬上 SPA |
+| 纯移动 App、重动画 / 高性能跨端 | 用户明确要 Flutter 时选 Flutter | 仅构建级验证，视觉一致性不保证；选择时就要告知 |
+
+判断线索：PRD 提到“小程序/微信/多端”→ 多端框架；提到“SEO/收录/官网”→ SSR/SSG 选项；原型画布 375 宽 → 移动端；1440 宽 + 表格 → 后台。场景信息只用于选择题，不替用户拍板。
+
+### A.3 非默认场景与框架（保留支持）
+
+以下框架**不作为默认**；只在用户明确选择，或场景硬性要求且用户确认时采用。已有二开项目已在用的栈按第 1 节处理，不在本节重新选型。
+
+| 框架 | 官方脚手架 | 验证方式（Step 6） |
+|---|---|---|
+| React + Vite + TS | `npm create vite@latest <name> -- --template react-ts` | 浏览器级 |
+| Next.js | `npx create-next-app@latest <name> --ts --app` | 浏览器级（dev server） |
+| Nuxt | `npx nuxi init <name>` | 浏览器级（dev server） |
+| uni-app（Vue3+TS） | `npx degit dcloudio/uni-preset-vue#vite-ts <name>` | **编译 H5 端做浏览器级**，其他端按构建验证 |
+| Taro | `npm create taro@latest <name>` | **编译 H5 端做浏览器级**，其他端按构建验证 |
+| Flutter | `flutter create <name>` | 构建级（`flutter analyze` + `flutter build`），向用户说明降级 |
+
+选择非默认框架时：
+
+- 第 3 节 Vue 基线的最小工程约定不直接套用，目录/别名/路由/状态/样式/接口按所选框架、用户或参考项目确认。
+- UI/组件库、状态库、请求库、图表库仍由用户/参考项目确认，不写死。
+- Flutter 选项必须带“仅构建级验证，视觉一致性不保证”。
+
+### A.4 推荐呈现方式（选择题式提问）
+
+首选项 = 当前依据下的推荐项，带一句理由。示例：
+
+> 问题：新项目使用哪个技术栈？
+> - Vite + Vue3 + TypeScript（推荐——无目标项目、无其他依据，默认基线；组合式 API + `<script setup lang="ts">`）
+> - React + Vite + TS（如团队偏好 React，请说明）
+> - 其他（自行说明）
+>
+> 问题：是否使用 UI 组件库 / 状态 / 请求 / 图表方案？
+> - 先不引入，按纯页面和项目确认方案（默认）
+> - 使用我方现有规范（请给参考项目/文件）
+> - 采用其他（请说明）
+
+含 Flutter 的推荐选项，文案必须带「仅构建级验证，视觉一致性不保证」——让用户在选择时知情，而不是交付时才发现。
