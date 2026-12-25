@@ -2,7 +2,7 @@
 name: prototype-to-frontend
 slug: prototype-to-frontend
 displayName: prototype-to-frontend
-version: 0.12.0
+version: 0.13.0
 description: >
   从设计原型生成可运行的前端真实代码。两条可衔接路径：Recon 读取目标二开项目前端代码，生成或增量刷新可持久化、
   可判断过期的《项目画像》（技术栈/目录/路由/布局/组件、composable 与二次封装/请求层/状态/样式令牌/命名/黄金样例页）；
